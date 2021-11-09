@@ -34,13 +34,35 @@ jobs:
       - run:
           name: Go Build
           command: |
+            VERSION=${CIRCLE_TAG:-${CIRCLE_BRANCH}-$(git describe --tags --always)}
+            echo Version is $VERSION
+            echo $VERSION > VERSION.txt
+
             go test -v ./...
             make dist
+
 
       - save_cache:
           key: go-mod-v4-{{ checksum "go.sum" }}
           paths:
             - "/go/pkg/mod"
+
+      - persist_to_workspace:
+          root: /go/src/github.com/24metrics/goose
+          paths:
+              - .
+  publish-github-release:
+    docker:
+      - image: circleci/golang
+    steps:
+      - attach_workspace:
+          at: ./
+      - run:
+          name: "Publish Release on GitHub"
+          command: |
+            go get github.com/tcnksm/ghr
+            export VERSION=$(cat VERSION.txt)
+            ghr -t ${GITHUB_API_TOKEN} -u ${CIRCLE_PROJECT_USERNAME} -r ${CIRCLE_PROJECT_REPONAME} -c ${CIRCLE_SHA1} -delete ${VERSION} ./bin/
 
 workflows:
   pipeline:
@@ -48,5 +70,15 @@ workflows:
     - build:
         context: clickshield-vars
         filters:
+          tags:
+            only: /^v\d+\.\d+\.\d.*/
+    - publish-github-release:
+        context: clickshield-vars
+        requires:
+          - build 
+        filters:
+          branches:
+            only:
+            - master
           tags:
             only: /^v\d+\.\d+\.\d.*/
