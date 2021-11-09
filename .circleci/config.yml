@@ -13,40 +13,21 @@ jobs:
         environment:
           - LOG_LEVEL: error
     working_directory: /go/src/github.com/24metrics/goose
-    environment:
-      TEST_RESULTS: /tmp/test-results # path to where test results will be saved
     steps:
       - run: git config --global url."https://${GITHUB_API_TOKEN}:x-oauth-basic@github.com/24metrics".insteadOf "https://github.com/24metrics"
-
       - checkout
-
-      - run: mkdir -p $TEST_RESULTS # create the test results directory
-
-      - restore_cache: # restores saved cache if no changes are detected since last run
-          keys:
-            - go-mod-v4-{{ checksum "go.sum" }}
-
       - run:
           name: Download Dependencies
           command: |
             make dep
-
       - run:
           name: Go Build
           command: |
             VERSION=${CIRCLE_TAG:-${CIRCLE_BRANCH}-$(git describe --tags --always)}
             echo Version is $VERSION
             echo $VERSION > VERSION.txt
-
             go test -v ./...
             make dist
-
-
-      - save_cache:
-          key: go-mod-v4-{{ checksum "go.sum" }}
-          paths:
-            - "/go/pkg/mod"
-
       - persist_to_workspace:
           root: /go/src/github.com/24metrics/goose
           paths:
