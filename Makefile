@@ -1,3 +1,7 @@
+dep:
+	go mod tidy
+	go mod download
+
 dist:
 	@mkdir -p ./bin
 	@rm -f ./bin/*
