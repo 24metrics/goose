@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/kshvakov/clickhouse"
+	_ "github.com/ClickHouse/clickhouse-go"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -26,7 +26,7 @@ func TestClickHouseDialect(t *testing.T) {
 
 		row := connect.QueryRow("SELECT COUNT() FROM system.tables WHERE database = 'goose_test' AND name = 'goose_db_version'")
 		var count int
-		if err := row.Scan(&count); !assert.Equal(t, sql.ErrNoRows, err) {
+		if err := row.Scan(&count); !assert.Equal(t, nil, err) {
 			return
 		}
 		{
@@ -96,7 +96,7 @@ func TestClickHouseDialect(t *testing.T) {
 			return
 		}
 
-		if err := connect.QueryRow("SELECT COUNT() FROM system.columns WHERE database = 'goose_test' AND table = 'events' AND name = 'CreatedAt'").Scan(&countOfColumns); !assert.Equal(t, sql.ErrNoRows, err) {
+		if err := connect.QueryRow("SELECT COUNT() FROM system.columns WHERE database = 'goose_test' AND table = 'events' AND name = 'CreatedAt'").Scan(&countOfColumns); !assert.Equal(t, nil, err) {
 			return
 		}
 
