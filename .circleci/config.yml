@@ -12,7 +12,6 @@ jobs:
           password: $GCLOUD_SERVICE_KEY
         environment:
           - LOG_LEVEL: error
-    working_directory: /go/src/github.com/24metrics/goose
     steps:
       - run: git config --global url."https://${GITHUB_API_TOKEN}:x-oauth-basic@github.com/24metrics".insteadOf "https://github.com/24metrics"
       - checkout
