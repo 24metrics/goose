@@ -28,7 +28,7 @@ jobs:
             go test -v ./...
             make dist
       - persist_to_workspace:
-          root: /go/src/github.com/24metrics/goose
+          root: ~
           paths:
               - .
   publish-github-release:
