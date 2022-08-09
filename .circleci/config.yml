@@ -22,7 +22,7 @@ jobs:
       - run:
           name: Go Build
           command: |
-            VERSION=${GIT_BRANCH}-${GIT_SHA:0:7}-$(date +%s)
+            VERSION=${CIRCLE_BRANCH}-${CIRCLE_SHA1:0:7}-$(date +%s)
             echo Version is $VERSION
             echo $VERSION > VERSION.txt
             go test -v ./...
