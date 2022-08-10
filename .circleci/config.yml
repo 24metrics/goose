@@ -28,7 +28,7 @@ jobs:
             go test -v ./...
             make dist
       - persist_to_workspace:
-          root: ~
+          root: ~/project/
           paths:
               - .
   publish-github-release:
