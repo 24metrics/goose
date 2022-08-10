@@ -14,7 +14,7 @@ echo CIRCLE_PR_NUMBER=$CIRCLE_PR_NUMBER
 labels=$(curl -H "Authorization: token ${GITHUB_API_TOKEN}" -X GET https://api.github.com/repos/${GITHUB_REPO}/pulls/${CIRCLE_PR_NUMBER} | jq -r '.labels[].name')
 
 if [[ $(echo $labels | grep $CANARY_LABEL | wc -l) -eq 1 ]]; then
-    export VERSION=canary-pr-${CIRCLE_PR_NUMBER}-$(git describe --tags --always)
+    export VERSION=canary-pr-${CIRCLE_PR_NUMBER}-${CIRCLE_SHA1:0:7}-$(date +%s)
     echo "Building canary image $VERSION"
     bash .circleci/docker.sh
     curl -X POST -H "Authorization: token ${GITHUB_API_TOKEN}" \
