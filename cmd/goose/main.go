@@ -105,7 +105,7 @@ Examples:
     goose postgres "user=postgres dbname=postgres sslmode=disable" status
     goose mysql "user:password@/dbname?parseTime=true" status
     goose redshift "postgres://user:password@qwerty.us-east-1.redshift.amazonaws.com:5439/db" status
-    goose clickhouse "native://127.0.0.1:9000?username=user&password=password&database=dbname" status
+    goose clickhouse "native://127.0.0.1:9000/goose_test?username=user&password=password" status
 
 Options:
 `

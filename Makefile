@@ -2,6 +2,9 @@ dep:
 	go mod tidy
 	go mod download
 
+build-local:
+	CGO_ENABLED=0 go build -o ./bin/goose-local ./cmd/goose
+
 dist:
 	@mkdir -p ./bin
 	@rm -f ./bin/*
