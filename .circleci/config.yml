@@ -12,14 +12,29 @@ jobs:
           password: $GCLOUD_SERVICE_KEY
         environment:
           - LOG_LEVEL: error
-    working_directory: /go/src/github.com/24metrics/goose
+    environment:
+      TEST_RESULTS: /tmp/test-results # path to where test results will be saved
     steps:
-      - run: git config --global url."https://${GITHUB_API_TOKEN}:x-oauth-basic@github.com/24metrics".insteadOf "https://github.com/24metrics"
+      - run:
+          name: Git setup
+          command: |
+            # use http api token to fetch private repos
+            git config --global url."https://${GITHUB_API_TOKEN}:x-oauth-basic@github.com/24metrics".insteadOf "https://github.com/24metrics"
+
       - checkout
+
+      - run: mkdir -p $TEST_RESULTS # create the test results directory
+
+      - restore_cache:
+          name: Restore dependencies cache
+          keys:
+            - go-mod-v4-{{ checksum "go.sum" }}
+
       - run:
           name: Download Dependencies
           command: |
             make dep
+
       - run:
           name: Go Build
           command: |
@@ -28,10 +43,24 @@ jobs:
             echo $VERSION > VERSION.txt
             go test -v ./...
             make dist
-      - persist_to_workspace:
-          root: /go/src/github.com/24metrics/goose
+
+      - save_cache:
+          key: go-mod-v4-{{ checksum "go.sum" }}
           paths:
-              - .
+            - '/go/pkg/mod'
+
+      - store_artifacts: # upload test summary for display in Artifacts
+          path: /tmp/test-results
+          destination: raw-test-output
+
+      - store_test_results: # upload test results for display in Test Summary
+          path: /tmp/test-results
+
+      - persist_to_workspace:
+          root: /home/circleci/project # the default working directory
+          paths:
+            - .
+
   publish-github-release:
     docker:
       - image: circleci/golang
@@ -41,7 +70,7 @@ jobs:
       - run:
           name: "Publish Release on GitHub"
           command: |
-            go get github.com/tcnksm/ghr
+            go install github.com/tcnksm/ghr@latest
             export VERSION=$(cat VERSION.txt)
             ghr -t ${GITHUB_API_TOKEN} -u ${CIRCLE_PROJECT_USERNAME} -r ${CIRCLE_PROJECT_REPONAME} -c ${CIRCLE_SHA1} -delete ${VERSION} ./bin/
 

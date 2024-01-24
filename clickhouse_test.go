@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/ClickHouse/clickhouse-go"
+	_ "github.com/ClickHouse/clickhouse-go/v2"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestClickHouseDialect(t *testing.T) {
-	out, err := exec.Command("go", strings.Fields("build -i -o ./cmd/goose/goose ./cmd/goose")...).CombinedOutput()
+	out, err := exec.Command("go", strings.Fields("build -o ./cmd/goose/goose ./cmd/goose")...).CombinedOutput()
 	if !assert.NoError(t, err, string(out)) {
 		return
 	}
@@ -30,7 +30,7 @@ func TestClickHouseDialect(t *testing.T) {
 			return
 		}
 		{
-			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`clickhouse native://127.0.0.1:9000?debug=true&database=goose_test status`)...).CombinedOutput()
+			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`clickhouse native://127.0.0.1:9000/goose_test?debug=true status`)...).CombinedOutput()
 			if !assert.NoError(t, err, string(out)) {
 				return
 			}
@@ -57,7 +57,7 @@ func TestClickHouseDialect(t *testing.T) {
 			return
 		}
 		{
-			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`-dir examples/sql-migrations/clickhouse clickhouse native://127.0.0.1:9000?debug=true&database=goose_test up`)...).CombinedOutput()
+			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`-dir examples/sql-migrations/clickhouse clickhouse native://127.0.0.1:9000/goose_test?debug=true up`)...).CombinedOutput()
 			if !assert.NoError(t, err, string(out)) {
 				return
 			}
@@ -84,7 +84,7 @@ func TestClickHouseDialect(t *testing.T) {
 			return
 		}
 		{
-			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`-dir examples/sql-migrations/clickhouse clickhouse native://127.0.0.1:9000?debug=true&database=goose_test down`)...).CombinedOutput()
+			out, err := exec.Command("./cmd/goose/goose", strings.Fields(`-dir examples/sql-migrations/clickhouse clickhouse native://127.0.0.1:9000/goose_test?debug=true down`)...).CombinedOutput()
 			if !assert.NoError(t, err, string(out)) {
 				return
 			}
